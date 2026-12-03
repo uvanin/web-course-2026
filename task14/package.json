@@ -1,0 +1,11 @@
+{
+  "name": "task14",
+  "version": "1.0.0",
+  "description": "Быки и коровы с юнит-тестами (лабораторная №14)",
+  "scripts": {
+    "test": "jest"
+  },
+  "devDependencies": {
+    "jest": "^29.7.0"
+  }
+}
