@@ -14,9 +14,7 @@ export function createApp({ api, ui }) {
       try {
         const raw = localStorage.getItem(LS_KEYS.filters);
         if (raw) state.filters = { ...state.filters, ...JSON.parse(raw) };
-      } catch {
-        /* ignore */
-      }
+      } catch { }
       state.theme = localStorage.getItem(LS_KEYS.theme) === 'dark' ? 'dark' : 'light';
     }
   
