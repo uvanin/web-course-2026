@@ -94,6 +94,8 @@ export function createApp({ api, ui }) {
         ui.showError('cat-error', 'Введите название');
         return;
       }
+      console.log('Отправляем категорию:', payload); 
+      
       try {
         await api.createCategory(payload);
         document.getElementById('cat-form').reset();

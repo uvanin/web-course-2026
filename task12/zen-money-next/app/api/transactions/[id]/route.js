@@ -10,7 +10,9 @@ const SELECT_WITH_CATEGORY = `
 
 export async function GET(req, { params }) {
   try {
-    const id = Number(params.id);
+    const resolvedParams = await params; 
+    const id = Number(resolvedParams.id);
+
     if (!Number.isInteger(id) || id <= 0) {
       return NextResponse.json({ error: 'id должен быть положительным' }, { status: 400 });
     }
@@ -29,7 +31,8 @@ export async function GET(req, { params }) {
 
 export async function PUT(req, { params }) {
   try {
-    const id = Number(params.id);
+    const resolvedParams = await params; 
+    const id = Number(resolvedParams.id);
     if (!Number.isInteger(id) || id <= 0) {
       return NextResponse.json({ error: 'id должен быть положительным' }, { status: 400 });
     }
@@ -60,7 +63,8 @@ export async function PUT(req, { params }) {
 
 export async function DELETE(req, { params }) {
   try {
-    const id = Number(params.id);
+    const resolvedParams = await params; 
+    const id = Number(resolvedParams.id);
     if (!Number.isInteger(id) || id <= 0) {
       return NextResponse.json({ error: 'id должен быть положительным' }, { status: 400 });
     }

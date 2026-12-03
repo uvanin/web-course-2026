@@ -1,8 +1,9 @@
 export function createApi(baseUrl = '') {
-    async function request(path, options = {}) {
-      const res = await fetch(baseUrl + path, {
-        headers: { 'Content-Type': 'application/json' },
-        ...options,
+  async function request(path, options = {}) {
+    const res = await fetch(baseUrl + path, {
+      headers: { 'Content-Type': 'application/json' },
+      cache: 'no-store', 
+      ...options,
       });
       if (res.status === 204) return null;
       const data = await res.json().catch(() => null);

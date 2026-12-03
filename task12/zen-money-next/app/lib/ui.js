@@ -56,22 +56,34 @@ export function createUI(root = document) {
     }
   
     function fillSelect(selectEl, categories, { withAll = false, type = null } = {}) {
+      if (!selectEl) return; 
+      
       const prev = selectEl.value;
       const filtered = type ? categories.filter((c) => c.type === type) : categories;
+      
       selectEl.innerHTML =
         (withAll ? '<option value="">Все</option>' : '') +
         filtered.map((c) => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join('');
-      if ([...selectEl.options].some((o) => o.value === prev)) selectEl.value = prev;
+        
+      if ([...selectEl.options].some((o) => o.value === prev)) {
+        selectEl.value = prev;
+      }
     }
   
     function syncCategorySelects(categories, filters, formType) {
       fillSelect(byId('tx-category'), categories, { type: formType });
       fillSelect(byId('filter-category'), categories, { withAll: true });
-      fillSelect(byId('edit-category'), categories);
-      byId('filter-category').value = filters.category_id || '';
-      byId('filter-type').value = filters.type || '';
-      byId('filter-from').value = filters.from || '';
-      byId('filter-to').value = filters.to || '';
+      fillSelect(byId('edit-category'), categories); 
+  
+      const filterCat = byId('filter-category');
+      const filterType = byId('filter-type');
+      const filterFrom = byId('filter-from');
+      const filterTo = byId('filter-to');
+  
+      if (filterCat) filterCat.value = filters.category_id || '';
+      if (filterType) filterType.value = filters.type || '';
+      if (filterFrom) filterFrom.value = filters.from || '';
+      if (filterTo) filterTo.value = filters.to || '';
     }
   
     function applyTheme(theme) {
@@ -92,10 +104,13 @@ export function createUI(root = document) {
       el.classList.add('hidden');
     }
   
-    function openEditDialog(tx) {
+    function openEditDialog(tx, categories) { 
       const form = byId('edit-form');
       form.amount.value = tx.amount;
+      
+      fillSelect(byId('edit-category'), categories); 
       form.category_id.value = String(tx.category_id);
+      
       form.date.value = tx.date;
       form.comment.value = tx.comment || '';
       hideError('edit-error');
@@ -149,6 +164,7 @@ export function createUI(root = document) {
       safeBind('cat-form', 'submit', (e) => {
         e.preventDefault();
         const fd = new FormData(e.currentTarget);
+        
         onSubmitCategory({
           name: (fd.get('name') || '').trim(),
           type: fd.get('type'),
