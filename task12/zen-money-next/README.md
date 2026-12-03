@@ -1,36 +1,22 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Zen-Money на Next.js
 
-## Getting Started
+## Лабораторная работа №12-13
 
-First, run the development server:
+### 1. Разница между CSR, SSR и SSG в контексте проекта
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+В нашем приложении используются разные подходы к рендерингу:
+*   **SSR (Server-Side Rendering)** — используется для первичной отдачи страниц (например, `app/page.js` рендерится на сервере при первом запросе, чтобы пользователь сразу увидел каркас). Поскольку у нас есть клиентские компоненты (`"use client"`), Next.js использует гибридный подход: HTML генерируется на сервере, а затем «оживляется» на клиенте (гидратация).
+*   **CSR (Client-Side Rendering)** — используется в наших компонентах с `"use client"` (форма добавления, страница деталей). Они отправляют `fetch`-запросы к API прямо из браузера через `useEffect`, и данные отрисовываются уже на стороне клиента. Это позволяет делать интерактивные формы без перезагрузки страницы.
+*   **SSG (Static Site Generation)** — в текущей реализации мы его **не используем**, так как данные в базе SQLite часто меняются, и нам нужны актуальные данные при каждом запросе. Если бы мы захотели, мы могли бы сгенерировать статические страницы для категорий (которые меняются редко), но для операций это не имеет смысла.
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### 2. Сходства и различия API Routes (Next.js) и Express-сервера
 
-You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
+*   **Сходства:** И там, и там мы описываем обработчики HTTP-методов (`GET`, `POST`, `PUT`, `DELETE`). Мы также работаем с `req` (тело запроса, query-параметры) и `res` (статус-код, JSON-ответ). Логика валидации и обращения к базе данных (SQLite) осталась практически идентичной.
+*   **Различия:** Express — это отдельный процесс (демон), который слушает порт (например, 3001) и работает независимо от фронтенда. API Routes в Next.js — это часть единого приложения. Они не запускают отдельный сервер, а компилируются в serverless-функции. В продакшене (на Vercel) они запускаются по требованию только в момент запроса к конкретному URL (`/api/...`). Это упрощает деплой (всё в одном проекте), но накладывает ограничения (например, нельзя хранить состояние в памяти между запросами).
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+### 3. Деплой на Vercel и особенности SQLite
 
-## Learn More
+При деплое на Vercel проект собирается, и весь серверный код превращается в бессерверные (serverless) функции. 
+**Важная особенность:** В отличие от локального компьютера, на Vercel файловая система доступна только для чтения (кроме папки `/tmp`). При попытке использовать файл `database.sqlite` напрямую (через `better-sqlite3` и `path.join(process.cwd(), 'database.sqlite')`) на Vercel мы столкнемся с ошибкой, так как функция не сможет создать или записать файл базы данных.
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+**Решение для реального продакшена:** Использовать облачную базу данных (например, PostgreSQL, Supabase или Turso для SQLite), которая доступна по сети. В рамках этой лабораторной работы, поскольку требуется изучить именно API Routes, мы констатируем факт того, что локальная SQLite-база не будет сохранять данные на Vercel (файловая система эфемерна). Для демонстрации работы деплоя мы можем наблюдать, как база данных пересоздается при первом запросе, и добавленные операции не сохраняются между перезапусками контейнера.

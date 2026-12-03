@@ -8,6 +8,25 @@ const SELECT_WITH_CATEGORY = `
   JOIN categories c ON c.id = t.category_id
 `;
 
+export async function GET(req, { params }) {
+  try {
+    const id = Number(params.id);
+    if (!Number.isInteger(id) || id <= 0) {
+      return NextResponse.json({ error: 'id должен быть положительным' }, { status: 400 });
+    }
+
+    const transaction = db.prepare(`${SELECT_WITH_CATEGORY} WHERE t.id = ?`).get(id);
+    
+    if (!transaction) {
+      return NextResponse.json({ error: 'Операция не найдена' }, { status: 404 });
+    }
+
+    return NextResponse.json(transaction);
+  } catch (err) {
+    return NextResponse.json({ error: err.message }, { status: 500 });
+  }
+}
+
 export async function PUT(req, { params }) {
   try {
     const id = Number(params.id);

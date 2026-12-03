@@ -168,8 +168,10 @@ export function createApp({ api, ui }) {
         onSubmitTransaction,onSubmitCategory,onTypeChange,onFilterChange,onResetFilters,onToggleTheme,onEditClick,onDeleteClick,onSubmitEdit,onCancelEdit,
       });
   
-      document.querySelector('#tx-form [name="date"]').value =
-        new Date().toISOString().slice(0, 10);
+      const txDateInput = document.querySelector('#tx-form [name="date"]');
+      if (txDateInput) {
+        txDateInput.value = new Date().toISOString().slice(0, 10);
+      }
   
       render();
       await loadCategories();

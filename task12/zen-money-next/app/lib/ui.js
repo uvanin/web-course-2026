@@ -41,15 +41,16 @@ export function createUI(root = document) {
         li.dataset.id = t.id;
         const sign = t.category_type === 'income' ? '+' : '−';
         li.innerHTML = `
-          <div class="tx-main">
-            <span class="tx-title">${escapeHtml(t.category_name)}</span>
-            <span class="tx-meta">${t.date}${t.comment ? ' · ' + escapeHtml(t.comment) : ''}</span>
-          </div>
-          <span class="tx-amount">${sign} ${fmtMoney(t.amount)}</span>
-          <div class="tx-actions">
-            <button class="btn" data-action="edit">Изменить</button>
-            <button class="btn danger" data-action="delete">Удалить</button>
-          </div>`;
+        <div class="tx-main">
+          <span class="tx-title">${escapeHtml(t.category_name)}</span>
+          <span class="tx-meta">${t.date}${t.comment ? ' · ' + escapeHtml(t.comment) : ''}</span>
+        </div>
+        <span class="tx-amount">${sign} ${fmtMoney(t.amount)}</span>
+        <div class="tx-actions">
+          <a href="/transaction/${t.id}" class="btn" style="text-decoration: none; color: inherit;">Подробнее</a>
+          <button class="btn" data-action="edit">Изменить</button>
+          <button class="btn danger" data-action="delete">Удалить</button>
+        </div>`;
         list.appendChild(li);
       }
     }
@@ -133,7 +134,7 @@ export function createUI(root = document) {
         onSubmitEdit,
         onCancelEdit,
       } = handlers;
-      
+
       const safeBind = (id, event, callback) => {
         const el = byId(id);
         if (el) el.addEventListener(event, callback);
