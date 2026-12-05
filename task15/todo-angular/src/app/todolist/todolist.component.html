@@ -1,0 +1,41 @@
+<h2>Todo-лист</h2>
+
+<div class="add-row">
+  <input
+    type="text"
+    [(ngModel)]="newTitle"
+    placeholder="Новая задача"
+    (keyup.enter)="add()"
+  />
+  <button (click)="add()">Добавить</button>
+</div>
+
+<div class="filters">
+  <button 
+    [class.active]="filterMode === 'all'" 
+    (click)="setFilter('all')">
+    Все
+  </button>
+  <button 
+    [class.active]="filterMode === 'active'" 
+    (click)="setFilter('active')">
+    Активные
+  </button>
+  <button 
+    [class.active]="filterMode === 'completed'" 
+    (click)="setFilter('completed')">
+    Завершённые
+  </button>
+</div>
+
+<p *ngIf="filteredTodos.length === 0" class="empty">Список пуст</p>
+
+<ul *ngIf="filteredTodos.length > 0">
+  <li *ngFor="let todo of filteredTodos" [class.done]="todo.done">
+    <label>
+      <input type="checkbox" [checked]="todo.done" (change)="toggle(todo.id)" />
+      <span>{{ todo.title }}</span>
+    </label>
+    <button class="delete" (click)="remove(todo.id)">✕</button>
+  </li>
+</ul>

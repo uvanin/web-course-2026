@@ -1,4 +1,4 @@
-const { countBullsAndCows, validateGuess } = require('./logic');
+const { countBullsAndCows, validateGuess } = require('../task4/script');
 
 describe('countBullsAndCows', () => {
   test('средний ввод даёт ожидаемый результат (2 быка, 1 корова)', () => {

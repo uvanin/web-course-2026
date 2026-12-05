@@ -1,0 +1,11 @@
+.container {
+    max-width: 640px;
+    margin: 0px auto;
+}
+
+app-todolist {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
